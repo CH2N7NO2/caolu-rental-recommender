@@ -36,6 +36,19 @@
     { id: "自如", label: "自如" },
     { id: "贝壳", label: "贝壳" },
   ];
+  /* 朝向用房源 orientation 原文，不另造「朝南户型」之类的标签。未标注是字段为空的 15 套。 */
+  const ORIENTATION_OPTIONS = [
+    { id: "南", label: "南" },
+    { id: "南北", label: "南北" },
+    { id: "北", label: "北" },
+    { id: "东", label: "东" },
+    { id: "西", label: "西" },
+    { id: "东南", label: "东南" },
+    { id: "南西", label: "南西" },
+    { id: "东西", label: "东西" },
+    { id: "多种朝向", label: "多种朝向" },
+    { id: "未标注", label: "未标注" },
+  ];
   /* 四套都在合并库里，用来给第一次打开的人打勾，不另编房子。 */
   const SAMPLE_IDS = [
     "810509457",
@@ -53,6 +66,7 @@
       platforms: [],
       budgets: [],
       tags: [],
+      orientations: [],
       listingIds: [],
     };
   }
@@ -71,6 +85,7 @@
     base.platforms = asList(raw.platforms);
     base.budgets = asList(raw.budgets);
     base.tags = asList(raw.tags);
+    base.orientations = asList(raw.orientations);
     base.listingIds = asList(raw.listingIds);
     return base;
   }
@@ -217,10 +232,18 @@
       if (tag === "独立阳台" && !next.want_balcony) next.want_balcony = "soft";
       if (tag === "燃气做饭" && !next.want_gas) next.want_gas = "soft";
     });
+    const namedOri = state.orientations.filter(function (item) { return item !== "未标注"; });
+    if (namedOri.length && namedOri.every(function (item) { return item.indexOf("南") !== -1; })) {
+      if (!next.want_south) next.want_south = "soft";
+    }
+    if (next.family && state.types.indexOf("合租") !== -1 && typeMode.mode !== "share") {
+      notes.push("勾了三口之家，所以仍只要整套且至少两室；同时勾着的合租不会单独放出来。");
+    }
 
     if (state.budgets.length) notes.push("预算档按勾选档的并集过滤；不相邻的档不会把中间租金也算进去。再填写预算时取交集。");
     if (state.tags.length) notes.push("设施标签至少命中一个才保留。页面没写该标签的房子不会被当成有。");
-    if (!state.types.length && !state.stations.length && !state.personas.length && !state.platforms.length && !state.budgets.length && !state.tags.length && !state.listingIds.length) {
+    if (state.orientations.length) notes.push("朝向按勾选的原文取并集。只勾带「南」的朝向时，需求匹配会按朝南小幅加分。");
+    if (!state.types.length && !state.stations.length && !state.personas.length && !state.platforms.length && !state.budgets.length && !state.tags.length && !state.orientations.length && !state.listingIds.length) {
       notes.push("兴趣一个都没勾，不额外过滤，按默认上班通勤给全部通过筛选的房子排序。");
     }
 
@@ -236,6 +259,10 @@
         const blob = listingBlob(listing);
         const hit = state.tags.some(function (tag) { return blob.indexOf(tag) !== -1; });
         if (!hit) return false;
+      }
+      if (state.orientations.length) {
+        const ori = listing.orientation || "未标注";
+        if (state.orientations.indexOf(ori) === -1) return false;
       }
       return true;
     }
@@ -325,6 +352,8 @@
     STATION_OPTIONS.forEach(function (item) { stationCounts[item.id] = 0; });
     PLATFORM_OPTIONS.forEach(function (item) { platformCounts[item.id] = 0; });
     AMENITY_TAGS.forEach(function (tag) { tagCounts[tag] = 0; });
+    const orientationCounts = {};
+    ORIENTATION_OPTIONS.forEach(function (item) { orientationCounts[item.id] = 0; });
     BUDGET_BANDS.forEach(function (band) { budgetCounts[band.id] = 0; });
     listings.forEach(function (listing) {
       if (Object.prototype.hasOwnProperty.call(typeCounts, listing.type_group)) typeCounts[listing.type_group] += 1;
@@ -334,11 +363,13 @@
       AMENITY_TAGS.forEach(function (tag) {
         if (blob.indexOf(tag) !== -1) tagCounts[tag] += 1;
       });
+      const ori = listing.orientation || "未标注";
+      if (Object.prototype.hasOwnProperty.call(orientationCounts, ori)) orientationCounts[ori] += 1;
       BUDGET_BANDS.forEach(function (band) {
         if (overlapsBand(listing, band)) budgetCounts[band.id] += 1;
       });
     });
-    return { typeCounts: typeCounts, stationCounts: stationCounts, platformCounts: platformCounts, tagCounts: tagCounts, budgetCounts: budgetCounts };
+    return { typeCounts: typeCounts, stationCounts: stationCounts, platformCounts: platformCounts, tagCounts: tagCounts, budgetCounts: budgetCounts, orientationCounts: orientationCounts };
   }
 
   return {
@@ -349,6 +380,7 @@
     STATION_OPTIONS: STATION_OPTIONS,
     PERSONA_OPTIONS: PERSONA_OPTIONS,
     PLATFORM_OPTIONS: PLATFORM_OPTIONS,
+    ORIENTATION_OPTIONS: ORIENTATION_OPTIONS,
     SAMPLE_IDS: SAMPLE_IDS,
     emptyInterests: emptyInterests,
     normalize: normalize,

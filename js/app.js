@@ -139,6 +139,9 @@
       ["户型", "只勾合租就只留合租；只勾整租或心舍、自如寓、独栋就只留整套。整租和合租都勾等于不限户型。", interestsApi.TYPE_OPTIONS.map(function (item) {
         return choiceBox("types", item.id, item.label, counts.typeCounts[item.id] || 0);
       }).join("")],
+      ["朝向", "用房源上的朝向原文。只勾带南的朝向时，需求匹配会按朝南小幅加分；南和北一起勾就是这些朝向都留。", interestsApi.ORIENTATION_OPTIONS.map(function (item) {
+        return choiceBox("orientations", item.id, item.label, counts.orientationCounts[item.id] || 0);
+      }).join("")],
       ["地铁站", "勾了就只保留这些站。没标站点的不会被算进去。权重仍按身份，不会自动改成「通勤最重要」。", interestsApi.STATION_OPTIONS.map(function (item) {
         return choiceBox("stations", item.id, item.label, counts.stationCounts[item.id] || 0);
       }).join("")],
@@ -180,7 +183,7 @@
     var bandName = {};
     interestsApi.BUDGET_BANDS.forEach(function (band) { bandName[band.id] = band.label; });
     var bits = []
-      .concat(interests.personas, interests.types, interests.stations.map(function (item) { return "近" + item; }), interests.platforms)
+      .concat(interests.personas, interests.types, interests.orientations.map(function (item) { return "朝向" + item; }), interests.stations.map(function (item) { return "近" + item; }), interests.platforms)
       .concat(interests.budgets.map(function (id) { return bandName[id] || id; }), interests.tags);
     if (interests.listingIds.length) bits.push("样例 " + interests.listingIds.length + " 套");
     if (!bits.length) return "当前兴趣：一个都没勾，按默认上班通勤排序。";

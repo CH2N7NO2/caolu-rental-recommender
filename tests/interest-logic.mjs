@@ -151,6 +151,52 @@ check("筛选栏写了上班族时，兴趣里的学生不覆盖权重", functio
   assert.strictEqual(result.profile, "default");
 });
 
+check("朝向只留北，并和面积至少 10 平一起收窄", function () {
+  const { result } = run("", { orientations: ["北"], types: ["合租"] }, { areaMode: "atleast", areaValue: "10" });
+  assert.ok(result.matched_count > 0);
+  assert.ok(result.matched_count < 57);
+  result.results.forEach(function (item) {
+    assert.strictEqual(item.listing.orientation, "北");
+    assert.strictEqual(item.listing.type_group, "合租");
+    assert.ok(Number(item.listing.area_m2) >= 9.5);
+  });
+});
+
+check("只勾朝南时需求匹配会加朝南", function () {
+  const { composed, result } = run("", { orientations: ["南"] });
+  assert.strictEqual(composed.need.want_south, "soft");
+  assert.ok(result.matched_count > 0);
+  result.results.forEach(function (item) { assert.strictEqual(item.listing.orientation, "南"); });
+});
+
+check("全选有定义的结果：三口之家优先，未知站和不合标签的去掉", function () {
+  const all = {
+    onboarded: true,
+    types: interestsApi.TYPE_OPTIONS.map(function (item) { return item.id; }),
+    stations: interestsApi.STATION_OPTIONS.map(function (item) { return item.id; }),
+    personas: interestsApi.PERSONA_OPTIONS.map(function (item) { return item.id; }),
+    platforms: interestsApi.PLATFORM_OPTIONS.map(function (item) { return item.id; }),
+    budgets: interestsApi.BUDGET_BANDS.map(function (item) { return item.id; }),
+    tags: interestsApi.AMENITY_TAGS.slice(),
+    orientations: interestsApi.ORIENTATION_OPTIONS.map(function (item) { return item.id; }),
+    listingIds: [],
+  };
+  const { result, composed } = run("", all);
+  assert.strictEqual(result.profile, "family");
+  assert.ok(result.matched_count > 0);
+  assert.ok(result.matched_count < 244);
+  assert.ok(composed.notes.some(function (item) { return item.indexOf("三口之家") !== -1; }));
+  result.results.forEach(function (item) {
+    assert.notStrictEqual(item.listing.type_group, "合租");
+    const layout = item.listing.layout || "";
+    const matched = layout.match(/(\d+)\s*[室居]/);
+    assert.ok(matched && Number(matched[1]) >= 2);
+    assert.ok(["顾唐路", "民雷路", "曹路"].indexOf(item.listing.nearest_metro) !== -1);
+    const blob = (item.listing.tags || []).join(" ");
+    assert.ok(interestsApi.AMENITY_TAGS.some(function (tag) { return blob.indexOf(tag) !== -1; }));
+  });
+});
+
 check("返回的前几名带有好在哪和不足", function () {
   const { result } = run("", { personas: ["学生"], types: ["合租"], budgets: ["le2000"] });
   assert.ok(result.top[0].pros.length > 0);
