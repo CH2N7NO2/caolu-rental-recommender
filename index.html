@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>曹路对照 · 金海路2727号租房推荐</title>
+  <meta name="description" content="课程作业静态页。用自如 81 套和贝壳 163 套真实房源，按通勤、性价比、需求匹配、宜居、可签约给曹路镇金海路 2727 号附近的房子排序。仅供学习，禁止商用。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#results">跳到推荐结果</a>
+  <div class="banner">
+    <div class="wrap">
+      <p><strong>仅供课程学习，禁止商用。</strong>房源来自自如和贝壳的公开挂牌，不是这两家的官方网站，也不代替签约。价格和可租状态会变，决定之前请打开原始链接核对。自如多为季付价、服务费另计；贝壳是展示月租。自如合租多为使用面积，整租多为建筑面积；贝壳写的是展示面积。性价比只在同一平台、同一类型里比较。</p>
+    </div>
+  </div>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">课程作业 · 静态对照页</p>
+      <h1>曹路对照</h1>
+      <p class="lede">工作地是上海市浦东新区曹路镇金海路 2727 号（上海杉达学院）。推荐范围只限曹路镇和地铁 9 号线东段：曹路、金海路、顾唐路、民雷路。不是全上海，也不是整个浦东。</p>
+      <div class="route" aria-label="九号线东段站序">
+        <span>9 号线向东</span>
+        <span>金吉路</span>
+        <span>金海路</span>
+        <b>顾唐路 · 学校最近</b>
+        <span>民雷路</span>
+        <span>曹路</span>
+      </div>
+      <p class="lede">公开交通指引：顾唐路站 1 号口出站向东约 100 米到金海路 2727 号（另有说明写约 250 米）。「距某站步行多少米」是到车站的距离，不是到校门口的距离。金海路站在这批数据里没有范围内的在租标注。</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+  <div id="onboarding" class="onboard" hidden>
+    <div class="onboard-card" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+      <h2 id="onboard-title">先勾你感兴趣的</h2>
+      <p id="interest-lead" class="lead-line">下面这些房源 / 其他标签你所感兴趣的是哪些，可以打勾选择</p>
+      <p class="help">一个都不勾，就按默认上班通勤把通过筛选的房子全部排序。勾过的内容只存在这台浏览器里，下次还会用，也可以再改。类型、朝向、地铁站、平台和预算档会过滤；身份用来切换评分细则的权重；设施标签至少要命中一个。样例房源若还符合条件，会排到前面，但分数仍按细则计算。</p>
+      <section class="group">
+        <h3>下面这些房源</h3>
+        <p class="hint">四套都在库里，租金和站点按采集原文。勾了只是标记兴趣，不会编出新房源。</p>
+        <div id="sample-listings" class="samples"></div>
+      </section>
+      <div id="interest-tags"></div>
+      <div class="onboard-actions">
+        <button type="button" class="primary" id="interest-apply">就按这些看房</button>
+        <button type="button" class="ghost" id="interest-skip">先不选，看全部</button>
+      </div>
+    </div>
+  </div>
+  <main class="wrap layout">
+    <form class="panel" id="filters">
+      <h2>你的条件</h2>
+      <p class="help">先按预算、面积、平台和这句话做硬过滤，再按五项分数排序。可以直接用下面的例子。</p>
+      <div class="presets" role="group" aria-label="示例需求">
+        <button type="button" data-preset="work">上班通勤</button>
+        <button type="button" data-preset="metro">近地铁</button>
+        <button type="button" data-preset="student">学生</button>
+        <button type="button" data-preset="family">三口之家</button>
+        <button type="button" data-preset="gutang">顾唐路整租</button>
+      </div>
+      <label for="budget-max">预算上限（元/月）</label>
+      <input id="budget-max" name="budget-max" inputmode="numeric" placeholder="例如 5000，可空">
+      <div class="row">
+        <div>
+          <label for="budget-min">预算下限</label>
+          <input id="budget-min" name="budget-min" inputmode="numeric" placeholder="可空">
+        </div>
+        <div>
+          <label for="platform">平台</label>
+          <select id="platform" name="platform">
+            <option value="全部">全部</option>
+            <option value="自如">自如</option>
+            <option value="贝壳">贝壳</option>
+          </select>
+        </div>
+      </div>
+      <label for="area-mode">面积（㎡）</label>
+      <div class="area-row" id="area-row">
+        <select id="area-mode" name="area-mode" aria-label="面积条件">
+          <option value="">不限</option>
+          <option value="approx">大约</option>
+          <option value="atleast">至少</option>
+          <option value="range">区间</option>
+        </select>
+        <input id="area-value" name="area-value" inputmode="decimal" placeholder="例如 40" aria-label="面积数字">
+        <input id="area-value-2" name="area-value-2" inputmode="decimal" placeholder="到" aria-label="面积上限" hidden>
+      </div>
+      <label for="need">自然语言需求</label>
+      <textarea id="need" name="need" placeholder="例如：我是上班族，预算 5000 以内，想整租，最好近顾唐路。也可以写学生、三口之家、只要合租、要独卫、朝南。"></textarea>
+      <button class="primary" type="submit">按评分细则推荐</button>
+      <button class="ghost" type="reset" id="reset">恢复默认排序</button>
+    </form>
+    <section>
+      <div id="interest-bar" class="interest-bar" hidden>
+        <p id="interest-summary"></p>
+        <button type="button" id="interest-edit">修改兴趣标签</button>
+      </div>
+      <div id="results" aria-live="polite"></div>
+      <section class="method">
+        <h2>分数怎么来的</h2>
+        <ol>
+          <li>硬过滤：预算对区间价用下限；面积「大约」留在目标的 75%–135%，「至少」要达到目标的 95%；点名合租、整套、地铁站或平台就按这个收窄。三口之家只留整套且至少两室。</li>
+          <li>通勤 = 0.6 × 站点分 + 0.4 × 步行分。站点分：顾唐路 100、民雷路 72、曹路 48、未知 28。有米数才算步行，没有就记 40，不借用隔壁那套的距离。</li>
+          <li>性价比只和同平台、同类型比。同站至少 3 套就优先同站，否则退回同平台同类型。比的是展示租金（区间用中值）除以展示面积，不跨自如和贝壳，也不把合租使用面积和整租混在一组。</li>
+          <li>需求匹配看类型、面积和你点名的阳台、独卫、燃气、电梯、朝南。没填预算时，租金明显高于同平台同类型中位数的房子会被压低，避免三万档只因为靠近地铁就排第一。</li>
+          <li>宜居从 50 分起，按独卫、阳台、干湿分离、全明或南北通透、精装、较新年份、电梯加减。朝南只小幅加分。可签约这项两家尺子不同：自如看可签约 / 转租 / 可预订 / 短租期；贝壳没有对等字段，只按随时看房、押一付一、新上、官方核验加减，不能因此说它不如自如可签。</li>
+        </ol>
+        <p>第一次打开要先勾兴趣。身份决定权重，地铁站、平台、户型和预算档会先过滤，设施标签再收窄，然后才按上面的细则打分。筛选栏和自然语言只在这个范围里再收窄。细则原文在 <a href="agent-pack/scoring-rubric.md">agent-pack/scoring-rubric.md</a>。命令行 <code>python recommend.py</code> 用的是同一套打分，兴趣保存在浏览器里，不进命令行。</p>
+      </section>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap" id="footer"></div>
+  </footer>
+  <noscript>
+    <div class="wrap"><p class="empty">这个页面要开着浏览器的 JavaScript 才能排序。数据已经在仓库里，不需要联网接口。</p></div>
+  </noscript>
+  <script src="data/listings.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/interests.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
