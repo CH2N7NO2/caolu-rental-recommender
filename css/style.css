@@ -339,3 +339,8 @@ th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
   .wrap { width: min(1120px, calc(100% - 20px)); }
   .area-row, .area-row.range, .row { grid-template-columns: 1fr; }
 }
+
+/* v2 生活配套 */
+.life { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.life > h4 { margin: 0 0 4px; font-size: 15px; }
+.chip.muted { opacity: 0.55; }

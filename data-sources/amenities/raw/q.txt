@@ -1,0 +1,10 @@
+[out:json][timeout:170];(
+nwr(31.22,121.60,31.32,121.76)[amenity];
+nwr(31.22,121.60,31.32,121.76)[shop];
+nwr(31.22,121.60,31.32,121.76)[leisure~"park|garden|playground|sports_centre"];
+nwr(31.22,121.60,31.32,121.76)[landuse=residential][name];
+nwr(31.22,121.60,31.32,121.76)[place][name];
+nwr(31.22,121.60,31.32,121.76)[building][name];
+nwr(31.22,121.60,31.32,121.76)[railway~"station|subway_entrance"];
+way(31.22,121.60,31.32,121.76)[highway~"motorway|trunk|primary"][name];
+);out center tags;

@@ -1,0 +1,515 @@
+{
+ "曹路社区卫生服务中心": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%9B%B9%E8%B7%AF%E7%A4%BE%E5%8C%BA%E5%8D%AB%E7%94%9F%E6%9C%8D%E5%8A%A1%E4%B8%AD%E5%BF%83&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:35:55+08:00",
+  "pois": [
+   {
+    "name": "曹路社区卫生服务中心",
+    "x": 121.676209,
+    "y": 31.27907,
+    "distance": null,
+    "type": "卫生院;社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区金海华城社区委员会西南门北60米",
+    "cat_new_name": "诊所",
+    "pguid": "2c1ea9bd154d0dd6"
+   },
+   {
+    "name": "曹路镇社区卫生服务中心",
+    "x": 121.682318,
+    "y": 31.258107,
+    "distance": null,
+    "type": "卫生院;社区医疗;医院;医疗机构;医疗保健;社区卫生服务站",
+    "address": "上海市浦东新区曹路镇龚新路470号",
+    "cat_new_name": "医院(人)",
+    "pguid": "a78c5fcfff257c75"
+   },
+   {
+    "name": "浦东新区曹路社区卫生服务中心分中心",
+    "x": 121.666086,
+    "y": 31.290886,
+    "distance": null,
+    "type": "医疗机构;医疗保健;社区医疗;医疗健康;卫生院;社区卫生服务站",
+    "address": "上海市浦东新区曹路镇681号",
+    "cat_new_name": "医院(人)",
+    "pguid": "0f4d7f9f6cfe43c3"
+   },
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660427,
+    "y": 31.272031,
+    "distance": null,
+    "type": "医疗健康;社区卫生服务站",
+    "address": "上海市浦东新区范围内",
+    "cat_new_name": "医疗服务",
+    "pguid": "3b934489fd1adebf"
+   },
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660382,
+    "y": 31.272027,
+    "distance": null,
+    "type": "社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区民雪路941号",
+    "cat_new_name": "诊所",
+    "pguid": "8e8d1866a819fd3d"
+   }
+  ]
+ },
+ "曹路社区卫生服务中心阳光苑分中心": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%9B%B9%E8%B7%AF%E7%A4%BE%E5%8C%BA%E5%8D%AB%E7%94%9F%E6%9C%8D%E5%8A%A1%E4%B8%AD%E5%BF%83%E9%98%B3%E5%85%89%E8%8B%91%E5%88%86%E4%B8%AD%E5%BF%83&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:35:58+08:00",
+  "pois": [
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660427,
+    "y": 31.272031,
+    "distance": null,
+    "type": "医疗健康;社区卫生服务站",
+    "address": "上海市浦东新区范围内",
+    "cat_new_name": "医疗服务",
+    "pguid": "3b934489fd1adebf"
+   },
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660382,
+    "y": 31.272027,
+    "distance": null,
+    "type": "社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区民雪路941号",
+    "cat_new_name": "诊所",
+    "pguid": "8e8d1866a819fd3d"
+   },
+   {
+    "name": "阳光苑-社区卫生服务站",
+    "x": 121.649751,
+    "y": 31.272721,
+    "distance": null,
+    "type": "社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区民民路26号",
+    "cat_new_name": "诊所",
+    "pguid": "4187d770d831a130"
+   }
+  ]
+ },
+ "民雪路941号": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%B0%91%E9%9B%AA%E8%B7%AF941%E5%8F%B7&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:02+08:00",
+  "pois": [
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660382,
+    "y": 31.272027,
+    "distance": null,
+    "type": "社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区民雪路941号",
+    "cat_new_name": "诊所",
+    "pguid": "8e8d1866a819fd3d"
+   }
+  ]
+ },
+ "曹路社区卫生服务中心顾路分中心": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%9B%B9%E8%B7%AF%E7%A4%BE%E5%8C%BA%E5%8D%AB%E7%94%9F%E6%9C%8D%E5%8A%A1%E4%B8%AD%E5%BF%83%E9%A1%BE%E8%B7%AF%E5%88%86%E4%B8%AD%E5%BF%83&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:05+08:00",
+  "pois": [
+   {
+    "name": "曹路镇社区卫生服务中心",
+    "x": 121.682318,
+    "y": 31.258107,
+    "distance": 22881,
+    "type": "卫生院;社区医疗;医院;医疗机构;医疗保健;社区卫生服务站",
+    "address": "上海市浦东新区曹路镇龚新路470号",
+    "cat_new_name": "医院(人)",
+    "pguid": "a78c5fcfff257c75"
+   },
+   {
+    "name": "浦东新区曹路社区卫生服务中心分中心",
+    "x": 121.666086,
+    "y": 31.290886,
+    "distance": 20714,
+    "type": "医疗机构;医疗保健;社区医疗;医疗健康;卫生院;社区卫生服务站",
+    "address": "上海市浦东新区曹路镇681号",
+    "cat_new_name": "医院(人)",
+    "pguid": "0f4d7f9f6cfe43c3"
+   },
+   {
+    "name": "曹路社区卫生服务中心",
+    "x": 121.676209,
+    "y": 31.27907,
+    "distance": 21837,
+    "type": "卫生院;社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区金海华城社区委员会西南门北60米",
+    "cat_new_name": "诊所",
+    "pguid": "2c1ea9bd154d0dd6"
+   },
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660427,
+    "y": 31.272031,
+    "distance": 20500,
+    "type": "医疗健康;社区卫生服务站",
+    "address": "上海市浦东新区范围内",
+    "cat_new_name": "医疗服务",
+    "pguid": "3b934489fd1adebf"
+   },
+   {
+    "name": "曹路阳光苑社区卫生服务中心",
+    "x": 121.660382,
+    "y": 31.272027,
+    "distance": 20496,
+    "type": "社区医疗;医疗机构;诊所;医疗保健;医院",
+    "address": "上海市浦东新区民雪路941号",
+    "cat_new_name": "诊所",
+    "pguid": "8e8d1866a819fd3d"
+   }
+  ]
+ },
+ "顾曹路681号": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%A1%BE%E6%9B%B9%E8%B7%AF681%E5%8F%B7&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:08+08:00",
+  "pois": [
+   {
+    "name": "青春鞋服顾曹路店",
+    "x": 121.663623,
+    "y": 31.294697,
+    "distance": null,
+    "type": "服装鞋帽;专营店;品牌鞋店;购物;零售;服饰鞋包;鞋靴;服装;服装专卖店",
+    "address": "浦东新区顾曹路415号",
+    "cat_new_name": "服装鞋帽皮具店",
+    "pguid": "fff0f6a66d2afd1a"
+   },
+   {
+    "name": "汉姆逊酒店",
+    "x": 121.664502,
+    "y": 31.293077,
+    "distance": null,
+    "type": "住宿;酒店;宾馆酒店;星级酒店;经济型酒店;二星级酒店;快捷酒店",
+    "address": "上海市浦东新区曹路镇589号(近水洞港路)",
+    "cat_new_name": "酒店",
+    "pguid": "228ed6b4d0034828"
+   },
+   {
+    "name": "格林联盟酒店(上海市浦东新区顾曹路店)",
+    "x": 121.664582,
+    "y": 31.293164,
+    "distance": null,
+    "type": "住宿;宾馆酒店;星级酒店;经济型酒店;二星级酒店;快捷酒店",
+    "address": "上海市浦东新区曹路镇589号",
+    "cat_new_name": "住宿服务",
+    "pguid": "c47db689a6ba9ea6"
+   },
+   {
+    "name": "绿佳电动车(顾曹路店)",
+    "x": 121.664256,
+    "y": 31.292717,
+    "distance": null,
+    "type": "电动车专卖店;商铺;购物;专营店",
+    "address": "上海市浦东新区曹路镇顾曹公路与东靖路交汇处东航商务楼西南角",
+    "cat_new_name": "摩托车服务",
+    "pguid": "815f8d70f3d93e87"
+   },
+   {
+    "name": "中国移动(顾路店)",
+    "x": 121.662835,
+    "y": 31.295346,
+    "distance": null,
+    "type": "营业厅;中国电信;企事业单位;中国移动",
+    "address": "上海市浦东新区顾曹公路与市场路交汇处附近西北",
+    "cat_new_name": "营业厅",
+    "pguid": "31c24235ce5454c6"
+   }
+  ]
+ },
+ "金晓社区卫生服务站": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%87%91%E6%99%93%E7%A4%BE%E5%8C%BA%E5%8D%AB%E7%94%9F%E6%9C%8D%E5%8A%A1%E7%AB%99&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:12+08:00",
+  "pois": [
+   {
+    "name": "金晓社区卫生服务站",
+    "x": 121.67642,
+    "y": 31.27858,
+    "distance": null,
+    "type": "社区医疗;医疗机构;诊所;医疗保健",
+    "address": "上海市浦东新区金晓路65号",
+    "cat_new_name": "诊所",
+    "pguid": "cb359e4dd0cf5b19"
+   }
+  ]
+ },
+ "长征医院浦东院区": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%95%BF%E5%BE%81%E5%8C%BB%E9%99%A2%E6%B5%A6%E4%B8%9C%E9%99%A2%E5%8C%BA&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:15+08:00",
+  "pois": [
+   {
+    "name": "上海长征医院(浦东院区)(装修中)",
+    "x": 121.6761,
+    "y": 31.27053,
+    "distance": null,
+    "type": "医院;医疗机构;综合医院;医疗保健",
+    "address": "上海市浦东新区曹路镇川沙路829号",
+    "cat_new_name": "医院",
+    "pguid": "7fc63e0573bfbaed"
+   }
+  ]
+ },
+ "金钻路1366号": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%87%91%E9%92%BB%E8%B7%AF1366%E5%8F%B7&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:19+08:00",
+  "pois": [
+   {
+    "name": "金钻路",
+    "x": 121.68253,
+    "y": 31.2704,
+    "distance": null,
+    "type": "地名地址信息;交通地名;道路名",
+    "address": "上海市浦东新区",
+    "cat_new_name": "交通地名",
+    "pguid": "acf9840307cf1b4d"
+   },
+   {
+    "name": "金钻路辅路",
+    "x": 121.68116,
+    "y": 31.27392,
+    "distance": null,
+    "type": "地名地址信息;交通地名;道路名",
+    "address": "上海市浦东新区",
+    "cat_new_name": "交通地名",
+    "pguid": "9c850a00285f1cad"
+   },
+   {
+    "name": "金钻路金海路(公交站)",
+    "x": 121.681896,
+    "y": 31.272288,
+    "distance": null,
+    "type": "交通设施服务;公交车站;公交车站相关",
+    "address": "上海市浦东新区金钻路辅路",
+    "cat_new_name": "公交车站",
+    "pguid": "1f01cc0bccb4ce58"
+   },
+   {
+    "name": "金钻路海松路(公交站)",
+    "x": 121.679951,
+    "y": 31.276358,
+    "distance": null,
+    "type": "交通设施服务;公交车站;公交车站相关",
+    "address": "上海市浦东新区金钻路",
+    "cat_new_name": "公交车站",
+    "pguid": "da07d9e40f36beeb"
+   },
+   {
+    "name": "金钻路上川路(公交站)",
+    "x": 121.676738,
+    "y": 31.281545,
+    "distance": null,
+    "type": "交通设施服务;公交车站;公交车站相关",
+    "address": "上海市浦东新区金钻路",
+    "cat_new_name": "公交车站",
+    "pguid": "5e65077ecda27f3a"
+   }
+  ]
+ },
+ "龚新支路385号": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%BE%9A%E6%96%B0%E6%94%AF%E8%B7%AF385%E5%8F%B7&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:22+08:00",
+  "pois": []
+ },
+ "上海市浦东新区肺科医院": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E4%B8%8A%E6%B5%B7%E5%B8%82%E6%B5%A6%E4%B8%9C%E6%96%B0%E5%8C%BA%E8%82%BA%E7%A7%91%E5%8C%BB%E9%99%A2&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:24+08:00",
+  "pois": [
+   {
+    "name": "上海市浦东新区肺科医院",
+    "x": 121.680499,
+    "y": 31.267286,
+    "distance": null,
+    "type": "医院;医疗机构;专科医院;医疗保健;综合医院",
+    "address": "上海市浦东新区曹路镇秦家港路1569号",
+    "cat_new_name": "医院(人)",
+    "pguid": "491d33ba22b3556e"
+   },
+   {
+    "name": "上海市浦东新区肺科医院-三病区",
+    "x": 121.67995,
+    "y": 31.26778,
+    "distance": null,
+    "type": "其他医疗机构;医院;医疗机构",
+    "address": "上海市浦东新区曹路镇秦家港路1569号",
+    "cat_new_name": "其他医疗结构",
+    "pguid": "31a878112495424e"
+   },
+   {
+    "name": "上海市浦东新区肺科医院-肺功能室",
+    "x": 121.68018,
+    "y": 31.26753,
+    "distance": null,
+    "type": "其他医疗机构;医疗机构",
+    "address": "上海市浦东新区秦家港路1569临(上海市浦东新区肺科医院)",
+    "cat_new_name": "其他医疗结构",
+    "pguid": "7dabb2c3f755169c"
+   },
+   {
+    "name": "上海市浦东新区肺科医院-中医门诊",
+    "x": 121.68018,
+    "y": 31.26753,
+    "distance": null,
+    "type": "其他医疗机构;医院内部设施;医疗机构",
+    "address": "上海市浦东新区秦家港路1569号临(肺科医院)",
+    "cat_new_name": "其他医疗结构",
+    "pguid": "0f5747cc6dc4885b"
+   },
+   {
+    "name": "上海市浦东新区肺科医院-行政楼",
+    "x": 121.68025,
+    "y": 31.2687,
+    "distance": null,
+    "type": "其他医疗机构;医院内部设施;医疗机构",
+    "address": "上海市浦东新区曹路镇秦家港路1569号",
+    "cat_new_name": "其他医疗结构",
+    "pguid": "e97879d5ce87588c"
+   }
+  ]
+ },
+ "曹路(地铁站)": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%9B%B9%E8%B7%AF%28%E5%9C%B0%E9%93%81%E7%AB%99%29&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:28+08:00",
+  "pois": [
+   {
+    "name": "曹路(地铁站)",
+    "x": 121.683165,
+    "y": 31.27124,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "3d81f5354a1443a7"
+   },
+   {
+    "name": "曹路地铁站2口",
+    "x": 121.683822,
+    "y": 31.271188,
+    "distance": null,
+    "type": "交通设施服务;地铁轻轨站;出入口",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "599ac7b9e0f84287"
+   },
+   {
+    "name": "曹路地铁站3口",
+    "x": 121.683385,
+    "y": 31.2711,
+    "distance": null,
+    "type": "交通设施服务;地铁轻轨站;出入口",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "0bfd7d7755300c68"
+   },
+   {
+    "name": "曹路地铁站2口",
+    "x": 121.684412,
+    "y": 31.2713,
+    "distance": null,
+    "type": "交通设施服务;地铁轻轨站;出入口",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "077546ebf6a0563c"
+   },
+   {
+    "name": "曹路地铁站3口",
+    "x": 121.682785,
+    "y": 31.270978,
+    "distance": null,
+    "type": "交通设施服务;地铁轻轨站;出入口",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "076cf5c1a1d5636b"
+   }
+  ]
+ },
+ "顾唐路(地铁站)": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%A1%BE%E5%94%90%E8%B7%AF%28%E5%9C%B0%E9%93%81%E7%AB%99%29&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:31+08:00",
+  "pois": [
+   {
+    "name": "顾唐路(地铁站)",
+    "x": 121.656458,
+    "y": 31.266098,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "3eb6d2a495360c31"
+   }
+  ]
+ },
+ "民雷路(地铁站)": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E6%B0%91%E9%9B%B7%E8%B7%AF%28%E5%9C%B0%E9%93%81%E7%AB%99%29&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:34+08:00",
+  "pois": [
+   {
+    "name": "民雷路(地铁站)",
+    "x": 121.668019,
+    "y": 31.268331,
+    "distance": 21292,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "a9d08d83a110deda"
+   }
+  ]
+ },
+ "金海路(地铁站)": {
+  "url": "https://m.map.360.cn/m/search/list/keyword=%E9%87%91%E6%B5%B7%E8%B7%AF%28%E5%9C%B0%E9%93%81%E7%AB%99%29&cityname=%E4%B8%8A%E6%B5%B7%E5%B8%82",
+  "captured_at": "2026-12-04T08:36:36+08:00",
+  "pois": [
+   {
+    "name": "金海路(地铁站)",
+    "x": 121.639155,
+    "y": 31.26377,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "cd5cd105d17b4e21"
+   },
+   {
+    "name": "曹路(地铁站)",
+    "x": 121.683165,
+    "y": 31.27124,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "3d81f5354a1443a7"
+   },
+   {
+    "name": "民雷路(地铁站)",
+    "x": 121.668019,
+    "y": 31.268331,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "a9d08d83a110deda"
+   },
+   {
+    "name": "金吉路(地铁站)",
+    "x": 121.628704,
+    "y": 31.264294,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "6fe9dfa828925dfa"
+   },
+   {
+    "name": "金桥(地铁站)",
+    "x": 121.611205,
+    "y": 31.260863,
+    "distance": null,
+    "type": "交通设施服务;地铁站;地铁站",
+    "address": "上海市浦东新区金海路",
+    "cat_new_name": "地铁",
+    "pguid": "466741714c017c2f"
+   }
+  ]
+ }
+}

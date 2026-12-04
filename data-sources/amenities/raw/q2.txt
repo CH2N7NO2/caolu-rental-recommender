@@ -1,0 +1,1 @@
+[out:json][timeout:120];(way(31.23,121.61,31.31,121.74)[highway~"^(motorway|trunk|primary)$"];way(31.23,121.61,31.31,121.74)[railway~"^(subway|rail)$"];);out geom tags;

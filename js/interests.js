@@ -32,6 +32,16 @@
     { id: "上班族", label: "上班族" },
     { id: "三口之家", label: "三口之家" },
   ];
+  /* v2：生活配套需求。不过滤房源，只改「生活配套」权重和需求匹配；依据见 data/amenities.js 的逐小区来源。 */
+  const LIFE_OPTIONS = [
+    { id: "不做饭", label: "不做饭 / 常点外卖", flag: "no_cook" },
+    { id: "平价小店", label: "楼下要有平价好吃的小店", flag: "want_cheap" },
+    { id: "电动车", label: "有电动车，要能停能充", flag: "want_ebike" },
+    { id: "共享单车", label: "骑共享单车去地铁", flag: "want_bike" },
+    { id: "学区", label: "需要学区（孩子上学）", flag: "want_school" },
+    { id: "菜场", label: "常去菜场买菜", flag: "want_market" },
+    { id: "近医院", label: "带老人 / 小孩，要近医院", flag: "want_hospital" },
+  ];
   const PLATFORM_OPTIONS = [
     { id: "自如", label: "自如" },
     { id: "贝壳", label: "贝壳" },
@@ -67,6 +77,7 @@
       budgets: [],
       tags: [],
       orientations: [],
+      life: [],
       listingIds: [],
     };
   }
@@ -86,6 +97,7 @@
     base.budgets = asList(raw.budgets);
     base.tags = asList(raw.tags);
     base.orientations = asList(raw.orientations);
+    base.life = asList(raw.life);
     base.listingIds = asList(raw.listingIds);
     return base;
   }
@@ -227,6 +239,13 @@
       }
     }
 
+    if (persona === "上班族" && !textHasPersona(next)) next.worker = true;
+    state.life.forEach(function (id) {
+      LIFE_OPTIONS.forEach(function (item) {
+        if (item.id === id) next[item.flag] = true;
+      });
+    });
+    if (state.life.length) notes.push("生活需求不筛掉房源，只把生活配套权重 +8 后归一化，并在需求匹配里按真实配套加减分；查不到的写「未核实」，不当成有。");
     state.tags.forEach(function (tag) {
       if (tag === "独立卫生间" && !next.want_bath) next.want_bath = "soft";
       if (tag === "独立阳台" && !next.want_balcony) next.want_balcony = "soft";
@@ -243,7 +262,7 @@
     if (state.budgets.length) notes.push("预算档按勾选档的并集过滤；不相邻的档不会把中间租金也算进去。再填写预算时取交集。");
     if (state.tags.length) notes.push("设施标签至少命中一个才保留。页面没写该标签的房子不会被当成有。");
     if (state.orientations.length) notes.push("朝向按勾选的原文取并集。只勾带「南」的朝向时，需求匹配会按朝南小幅加分。");
-    if (!state.types.length && !state.stations.length && !state.personas.length && !state.platforms.length && !state.budgets.length && !state.tags.length && !state.orientations.length && !state.listingIds.length) {
+    if (!state.types.length && !state.stations.length && !state.personas.length && !state.platforms.length && !state.budgets.length && !state.tags.length && !state.orientations.length && !state.life.length && !state.listingIds.length) {
       notes.push("兴趣一个都没勾，不额外过滤，按默认上班通勤给全部通过筛选的房子排序。");
     }
 
@@ -380,6 +399,7 @@
     STATION_OPTIONS: STATION_OPTIONS,
     PERSONA_OPTIONS: PERSONA_OPTIONS,
     PLATFORM_OPTIONS: PLATFORM_OPTIONS,
+    LIFE_OPTIONS: LIFE_OPTIONS,
     ORIENTATION_OPTIONS: ORIENTATION_OPTIONS,
     SAMPLE_IDS: SAMPLE_IDS,
     emptyInterests: emptyInterests,
