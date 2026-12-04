@@ -40,7 +40,7 @@
 
 1. 打开[扣子](https://www.coze.cn/)（文档现多用「扣子编程 / 扣子 Agent」；「低代码开发平台」可能已不对新用户开放注册，请按当前文档进入）。
 2. 创建或打开一个智能体 / Agent。
-3. 上传知识库：进入 **资源库 → +资源 → 知识库**。优先把 `knowledge/listings.csv` 建成 **表格知识库**（列名已对齐，含 `source`、`listing_url`、`station_source` 等）。若表格知识库不合适，再上传 `knowledge/listings.json`。不要只贴几条样例，也不要手写不存在的房子。
+3. 上传知识库：进入 **资源库 → +资源 → 知识库**。v2 另外上传 `knowledge/amenities.csv`（或 `amenities.json`），用于生活配套。优先把 `knowledge/listings.csv` 建成 **表格知识库**（列名已对齐，含 `source`、`listing_url`、`station_source` 等）。若表格知识库不合适，再上传 `knowledge/listings.json`。不要只贴几条样例，也不要手写不存在的房子。
 4. 在智能体上**绑定**该知识库，检索范围覆盖全部 244 条。
 5. 把 `system-prompt.md` 的正文贴进系统提示 / 人设；把 `workflow.md`、`scoring-rubric.md` 作为工作流说明或附加知识，要求模型按步骤过滤、打分、解释。
 6. **模型**：若列表里有 Opus 5.5，选它。若没有，扣子可能需要在**个人进阶版及以上**里自行添加自定义 **Anthropic Messages** 模型，再绑定到智能体。本资料包不会替你调用任何 Opus 接口，也不声称当前对话所用的是 Opus 5.5。
@@ -54,6 +54,8 @@
 - `scoring-rubric.md`
 - `knowledge/listings.csv`（建议作为表格知识库）
 - `knowledge/listings.json`（含 `meta` 出处说明 + `listings` 数组）
+- `knowledge/amenities.json`（v2：69 个小区的生活配套事实、分项分、来源链接和采集时间；按 `community` 与房源对应）
+- `knowledge/amenities.csv`（同上的扁平表，适合表格知识库）
 - `knowledge/ziroom-only/`（更新前仅含自如 81 套的备份）
 
 配套的交互对照页已按同一批真实数据更新，不在本目录内。

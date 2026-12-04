@@ -9,6 +9,7 @@ const interestsApi = interestMod.default;
 const raw = fs.readFileSync(new URL("../agent-pack/knowledge/listings.json", import.meta.url), "utf8");
 const data = JSON.parse(raw);
 const listings = data.listings;
+score.setAmenities(JSON.parse(fs.readFileSync(new URL("../agent-pack/knowledge/amenities.json", import.meta.url), "utf8")));
 
 const failures = [];
 function check(name, fn) {
@@ -41,7 +42,7 @@ check("全不选不过滤，默认权重，244 套", function () {
   const { result } = run("", interestsApi.emptyInterests());
   assert.strictEqual(result.matched_count, 244);
   assert.strictEqual(result.profile, "default");
-  assert.ok(Math.abs(result.weights.commute - 0.3) < 1e-9);
+  assert.ok(Math.abs(result.weights.commute - 0.27) < 1e-9);
 });
 
 check("学生 + 合租 + 自如 + 2000及以下", function () {

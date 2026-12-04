@@ -41,6 +41,7 @@
       ["性价比", scores.value],
       ["需求匹配", scores.fit],
       ["宜居", scores.live],
+      ["生活配套", scores.life],
       ["可签约", scores.sign],
     ];
     return '<div class="bars">' + rows.map(function (row) {
@@ -90,10 +91,27 @@
       + bars(item.scores)
       + '<div class="split"><div class="box good" data-testid="pros"><h4>这个房子好在哪</h4>' + list(item.pros) + '</div>'
       + '<div class="box bad" data-testid="cons"><h4>不足在哪</h4>' + list(item.cons) + "</div></div>"
+      + lifeBlock(item)
       + notes
       + '<a class="out" href="' + esc(listing.listing_url) + '" target="_blank" rel="noopener noreferrer">打开原始房源页</a>'
       + '<span class="url">' + esc(listing.listing_url) + "</span>"
       + "</article>";
+  }
+
+  function lifeBlock(item) {
+    var good = item.life_pros && item.life_pros.length ? item.life_pros : ["没有特别突出的生活配套。"];
+    var bad = item.life_cons && item.life_cons.length ? item.life_cons : ["没查到明显短板（只看能核实的几项）。"];
+    var subs = item.life_subs || {};
+    var label = window.CaoluScore.LIFE_LABEL;
+    var chips = window.CaoluScore.LIFE_KEYS.map(function (key) {
+      var value = subs[key];
+      return '<span class="chip' + (value == null ? " muted" : "") + '">' + esc(label[key]) + " " + (value == null ? "未核实" : Math.round(value)) + "</span>";
+    }).join("");
+    return '<div class="life" data-testid="life"><h4>生活配套 ' + item.scores.life.toFixed(0) + ' 分</h4><div class="chips">' + chips + "</div>"
+      + '<div class="split"><div class="box good" data-testid="life-pros"><h4>生活上好在哪</h4>' + list(good) + "</div>"
+      + '<div class="box bad" data-testid="life-cons"><h4>生活上不足在哪</h4>' + list(bad) + "</div></div>"
+      + (item.life_notes && item.life_notes.length ? "<details><summary>生活配套的数据来源</summary>" + list(item.life_notes) + "</details>" : "")
+      + "</div>";
   }
 
   function table(rows) {
@@ -135,6 +153,9 @@
     var blocks = [
       ["你的情况", "身份只改评分权重，不是房源上的标签。勾了多个时，按三口之家、学生、上班族只用最靠前的一个。", interestsApi.PERSONA_OPTIONS.map(function (item) {
         return choiceBox("personas", item.id, item.label, null);
+      }).join("")],
+      ["生活习惯", "不筛房源，只调「生活配套」这项的权重和需求匹配。配套来自 360 地图、浦东教育局 2026 对口表和公开报道，按小区汇总，查不到的写未核实。", interestsApi.LIFE_OPTIONS.map(function (item) {
+        return choiceBox("life", item.id, item.label, null);
       }).join("")],
       ["户型", "只勾合租就只留合租；只勾整租或心舍、自如寓、独栋就只留整套。整租和合租都勾等于不限户型。", interestsApi.TYPE_OPTIONS.map(function (item) {
         return choiceBox("types", item.id, item.label, counts.typeCounts[item.id] || 0);
@@ -184,7 +205,7 @@
     interestsApi.BUDGET_BANDS.forEach(function (band) { bandName[band.id] = band.label; });
     var bits = []
       .concat(interests.personas, interests.types, interests.orientations.map(function (item) { return "朝向" + item; }), interests.stations.map(function (item) { return "近" + item; }), interests.platforms)
-      .concat(interests.budgets.map(function (id) { return bandName[id] || id; }), interests.tags);
+      .concat(interests.budgets.map(function (id) { return bandName[id] || id; }), interests.tags, interests.life || []);
     if (interests.listingIds.length) bits.push("样例 " + interests.listingIds.length + " 套");
     if (!bits.length) return "当前兴趣：一个都没勾，按默认上班通勤排序。";
     return "当前兴趣：" + bits.join("、") + "。";

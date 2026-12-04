@@ -164,6 +164,60 @@ try {
     assert.strictEqual(stored.personas.length, 0);
     assert.strictEqual(stored.types.length, 0);
   });
+  await check("TC8 引导里有「生活习惯」七个勾选项（v2）", async function () {
+    await page.click("#interest-edit");
+    await page.waitForSelector("#onboarding:not([hidden])");
+    const ids = await page.$$eval('input[data-group="life"]', function (nodes) { return nodes.map(function (n) { return n.getAttribute("data-value"); }); });
+    assert.deepStrictEqual(ids, ["不做饭", "平价小店", "电动车", "共享单车", "学区", "菜场", "近医院"]);
+    await page.evaluate(function () {
+      document.querySelectorAll("#onboarding input[type=checkbox]").forEach(function (box) { box.checked = false; });
+    });
+    await checkBox(page, "personas", "三口之家");
+    await checkBox(page, "types", "整租");
+    await checkBox(page, "life", "学区");
+    await checkBox(page, "life", "菜场");
+    await checkBox(page, "life", "近医院");
+    await page.evaluate(function () {
+      var box = document.querySelector('input[data-group="life"]');
+      box.closest("section").scrollIntoView({ block: "start" });
+    });
+    await shot(page, "06-life-onboarding.png");
+  });
+
+  await check("TC9 三口之家 + 学区/菜场/医院：卡片写出生活配套好在哪、不足在哪", async function () {
+    await page.click("#interest-apply");
+    await page.waitForSelector("[data-testid=life]");
+    const summary = await page.$eval("[data-testid=summary]", function (el) { return el.textContent; });
+    assert.ok(summary.indexOf("生活需求") !== -1 && summary.indexOf("需要学区") !== -1, summary);
+    assert.ok(summary.indexOf("生活配套") !== -1, summary);
+    const lifeTexts = await page.$$eval("[data-testid=result-card] [data-testid=life]", function (nodes) { return nodes.map(function (n) { return n.innerText; }); });
+    assert.ok(lifeTexts.length > 0);
+    lifeTexts.forEach(function (text) {
+      assert.ok(text.indexOf("生活上好在哪") !== -1 && text.indexOf("生活上不足在哪") !== -1);
+      assert.ok(text.indexOf("学区") !== -1, text);
+    });
+    await page.evaluate(function () {
+      document.querySelector("[data-testid=result-card]").scrollIntoView({ block: "start" });
+    });
+    await shotBox(page, "[data-testid=result-card]", "07-family-life-card.png");
+  });
+
+  await check("TC10 上班族 + 不做饭 + 电动车：第一张卡片引用外卖和电动车事实", async function () {
+    await page.click("#interest-edit");
+    await page.waitForSelector("#onboarding:not([hidden])");
+    await page.evaluate(function () {
+      document.querySelectorAll("#onboarding input[type=checkbox]").forEach(function (box) { box.checked = false; });
+    });
+    await checkBox(page, "personas", "上班族");
+    await checkBox(page, "life", "不做饭");
+    await checkBox(page, "life", "电动车");
+    await page.click("#interest-apply");
+    await page.waitForSelector("[data-testid=life]");
+    const text = await page.$eval("[data-testid=result-card] [data-testid=life]", function (n) { return n.innerText; });
+    assert.ok(/餐饮|外卖|快餐/.test(text), text);
+    assert.ok(/电动|充电/.test(text), text);
+    await shotBox(page, "[data-testid=result-card]", "08-nocook-ebike-card.png");
+  });
 } finally {
   await browser.close();
 }

@@ -3,7 +3,7 @@
 """曹路镇 / 金海路 2727 号租房推荐命令行。
 
 规则来自 agent-pack/scoring-rubric.md 与 workflow.md：
-先硬过滤，再对通勤、性价比、需求匹配、宜居、可签约与租期打 0–100 分并加权。
+先硬过滤，再对通勤、性价比、需求匹配、宜居、生活配套（v2 新增）、可签约与租期打 0–100 分并加权。
 性价比只在同一平台、同一类型组里比较；同站至少 3 套时优先同站。
 不编造房源。网页 js/scoring.js 与本文件使用同一套口径。
 """
@@ -43,13 +43,15 @@ STATION_SOURCE_TEXT = {
     "unknown": "未知",
 }
 
+# 六项顺序：通勤、性价比、需求匹配、宜居、生活配套、可签约与租期。每行合计 100。
+# 说出或勾选了具体生活需求（不做饭、电动车、学区……）时，生活配套再 +8 后归一化。
 WEIGHT_TABLE = {
-    "default": (0.30, 0.25, 0.22, 0.13, 0.10),
-    "commute": (0.38, 0.22, 0.18, 0.12, 0.10),
-    "student": (0.22, 0.35, 0.18, 0.15, 0.10),
-    "student_commute": (0.30, 0.35, 0.18, 0.15, 0.10),
-    "family": (0.25, 0.17, 0.30, 0.18, 0.10),
-    "family_commute": (0.28, 0.17, 0.30, 0.18, 0.10),
+    "default": (27, 23, 20, 12, 10, 8),
+    "commute": (35, 20, 16, 11, 10, 8),
+    "student": (19, 35, 15, 11, 12, 8),
+    "student_commute": (28, 35, 12, 9, 9, 7),
+    "family": (22, 15, 30, 13, 12, 8),
+    "family_commute": (26, 14, 30, 11, 11, 8),
 }
 
 PROFILE_LABEL = {
@@ -144,6 +146,14 @@ def blank_need():
         "want_gas": None,
         "want_elevator": None,
         "want_south": None,
+        "worker": False,
+        "no_cook": False,
+        "want_cheap": False,
+        "want_ebike": False,
+        "want_bike": False,
+        "want_school": False,
+        "want_market": False,
+        "want_hospital": False,
     }
 
 
@@ -238,7 +248,7 @@ def parse_text(text):
     need["text"] = raw
     if not raw:
         return need
-    need["student"] = bool(re.search(r"学生|上学|在校", raw))
+    need["student"] = bool(re.search(r"学生|在校", raw)) or bool(re.search(r"上学", raw) and not re.search(r"孩子|小孩|娃|儿子|女儿", raw))
     need["family"] = bool(re.search(r"三口|一家三口|带娃|带孩子|两口之家|夫妻", raw))
     need["tight"] = bool(re.search(r"预算紧|手头紧|省钱|便宜|性价比", raw))
     need["explicit_commute"] = bool(
@@ -285,6 +295,14 @@ def parse_text(text):
     need["want_gas"] = feature_level(raw, r"燃气")
     need["want_elevator"] = feature_level(raw, r"电梯")
     need["want_south"] = feature_level(raw, r"朝南|南向|朝向南")
+    need["worker"] = bool(re.search(r"上班|工作|通勤|打工", raw))
+    need["no_cook"] = bool(re.search(r"不做饭|不开火|不会做饭|不想做饭|点外卖|叫外卖|吃外卖|常点外卖", raw))
+    need["want_cheap"] = bool(re.search(r"平价|小馆子|小吃|便宜.{0,2}(吃|饭)|吃.{0,2}便宜|好吃", raw))
+    need["want_ebike"] = bool(re.search(r"电动车|电瓶车|电驴|电动自行车|小电驴", raw))
+    need["want_bike"] = bool(re.search(r"共享单车|骑单车|骑自行车|哈啰|青桔|美团单车", raw))
+    need["want_school"] = bool(re.search(r"学区|对口|孩子上学|小孩上学|入学|上小学|读小学|上初中", raw))
+    need["want_market"] = bool(re.search(r"菜场|菜市场|买菜|生鲜", raw))
+    need["want_hospital"] = bool(re.search(r"医院|看病|就医|带老人|老人", raw))
     if re.search(r"只看自如|只要自如|仅自如", raw):
         need["platform"] = "自如"
     elif re.search(r"只看贝壳|只要贝壳|仅贝壳", raw):
@@ -352,10 +370,13 @@ def profile_of(need):
     return "default"
 
 
-def normalize_weights(triple):
-    total = sum(triple)
-    keys = ("commute", "value", "fit", "live", "sign")
-    return {key: triple[index] / total for index, key in enumerate(keys)}
+def normalize_weights(row, need=None):
+    raw = list(row)
+    if need is not None and life_focus(need):
+        raw[4] += LIFE_BOOST
+    total = sum(raw)
+    keys = ("commute", "value", "fit", "live", "life", "sign")
+    return {key: raw[index] / total for index, key in enumerate(keys)}
 
 
 def walk_score(meters):
@@ -593,7 +614,258 @@ def feature_adjustment(listing, need):
     return delta, pros, cons, notes
 
 
-def fit_score(listing, need, indexes):
+# ---------- 生活配套（第 6 项）。数据来自 agent-pack/knowledge/amenities.json（逐小区、带来源和采集时间）。----------
+AMENITIES_PATH = ROOT / "agent-pack" / "knowledge" / "amenities.json"
+JS_AMENITIES_PATH = ROOT / "data" / "amenities.js"
+_AMENITIES = None
+
+
+def set_amenities(value):
+    global _AMENITIES
+    _AMENITIES = value
+
+
+def amenity_data():
+    global _AMENITIES
+    if _AMENITIES is None and AMENITIES_PATH.exists():
+        _AMENITIES = json.loads(AMENITIES_PATH.read_text(encoding="utf-8"))
+    return _AMENITIES
+
+
+def amenity_for(listing):
+    data = amenity_data()
+    if not data or not data.get("communities"):
+        return None
+    return data["communities"].get(listing.get("community"))
+
+
+LIFE_KEYS = ("food", "cheap", "market", "supermarket", "medical", "school", "ebike", "bike", "convenience", "express", "park", "noise")
+LIFE_LABEL = {
+    "food": "外卖/餐饮密度",
+    "cheap": "平价小店",
+    "market": "菜场/生鲜",
+    "supermarket": "超市",
+    "medical": "医疗",
+    "school": "学区",
+    "ebike": "电动车停放充电",
+    "bike": "共享单车接驳",
+    "convenience": "便利店",
+    "express": "快递",
+    "park": "公园绿地",
+    "noise": "噪音（离高架/快速路）",
+}
+LIFE_BASE = {"food": 14, "cheap": 14, "market": 14, "supermarket": 8, "medical": 12, "school": 8, "ebike": 6, "bike": 6, "convenience": 5, "express": 5, "park": 4, "noise": 4}
+LIFE_FLAGS = (
+    ("no_cook", "不做饭/常点外卖", ("food", "cheap")),
+    ("want_cheap", "想要平价小店", ("cheap",)),
+    ("want_ebike", "有电动车", ("ebike",)),
+    ("want_bike", "骑共享单车", ("bike",)),
+    ("want_school", "需要学区", ("school",)),
+    ("want_market", "常去菜场", ("market",)),
+    ("want_hospital", "要近医院", ("medical",)),
+)
+LIFE_BOOST = 8
+LIFE_OPTION_FLAG = {"不做饭": "no_cook", "平价小店": "want_cheap", "电动车": "want_ebike", "共享单车": "want_bike", "学区": "want_school", "菜场": "want_market", "近医院": "want_hospital"}
+
+
+def life_focus(need):
+    return any(need.get(flag) for flag, _, _ in LIFE_FLAGS)
+
+
+def _familyish(need):
+    return need["family"] or (need["want_two_bed"] and not need["student"])
+
+
+def life_weights(need):
+    w = dict(LIFE_BASE)
+    if _familyish(need):
+        w["market"] *= 2
+        w["school"] *= 2.5
+        w["medical"] *= 2
+        w["park"] *= 1.5
+    elif need["student"] or need["tight"]:
+        w["cheap"] *= 2
+        w["bike"] *= 2
+        w["express"] *= 1.5
+    elif need.get("worker"):
+        w["food"] *= 1.5
+        w["cheap"] *= 1.5
+    if need.get("no_cook"):
+        w["food"] *= 3
+        w["cheap"] *= 2
+    if need.get("want_cheap"):
+        w["cheap"] *= 3
+    if need.get("want_ebike"):
+        w["ebike"] *= 4
+    if need.get("want_bike"):
+        w["bike"] *= 3
+    if need.get("want_school"):
+        w["school"] *= 4
+    if need.get("want_market"):
+        w["market"] *= 3
+    if need.get("want_hospital"):
+        w["medical"] *= 3
+    return w
+
+
+def life_fit_delta(need, subs):
+    """需求匹配里的生活配套加减分：明确说出的需求每项 ±6，只按身份推断的每项 ±4，总共不超过 ±15。"""
+    total = 0.0
+    parts = []
+
+    def apply(keys, cap, label):
+        nonlocal total
+        vals = [subs[key] for key in keys if subs.get(key) is not None]
+        if not vals:
+            parts.append({"label": label, "delta": 0, "missing": True})
+            return
+        avg = sum(vals) / len(vals)
+        d = clamp((avg - 60) / 40 * cap, -cap, cap)
+        total += d
+        parts.append({"label": label, "delta": d, "missing": False})
+
+    for flag, label, keys in LIFE_FLAGS:
+        if need.get(flag):
+            apply(keys, 6, label)
+    if _familyish(need):
+        if not need.get("want_market"):
+            apply(("market",), 4, "三口之家看菜场")
+        if not need.get("want_school"):
+            apply(("school",), 4, "三口之家看学区")
+        if not need.get("want_hospital"):
+            apply(("medical",), 4, "三口之家看医疗")
+    elif need["student"] or need["tight"]:
+        if not need.get("want_bike"):
+            apply(("bike",), 4, "学生看共享单车")
+        if not need.get("want_cheap") and not need.get("no_cook"):
+            apply(("cheap",), 4, "学生看平价小店")
+    elif need.get("worker") and not need.get("no_cook"):
+        apply(("food", "cheap"), 4, "上班族看外卖和小店")
+    return {"delta": clamp(total, -15, 15), "parts": parts}
+
+
+def _nearest_text(items, n):
+    return "、".join(f"{item['name']}（{item['distance_m']} 米）" for item in (items or [])[:n])
+
+
+def life_fact_text(key, amen):
+    f = amen.get("facts") or {}
+    unknown = amen.get("unknown") or {}
+    if key == "food" and f.get("food"):
+        food = f["food"]
+        text = f"1 km 内 360 地图收录餐饮 {food['count_1km']} 家"
+        if f.get("cheap_eats"):
+            text += f"，其中快餐小吃 {f['cheap_eats']['count_1km']} 家"
+        if food.get("nearest"):
+            text += "；最近的有 " + _nearest_text(food["nearest"], 2)
+        return text + "。"
+    if key == "cheap" and f.get("cheap_eats"):
+        ce = f["cheap_eats"]
+        return f"1 km 内快餐小吃类小店 {ce['count_1km']} 家" + (("，如 " + _nearest_text(ce["nearest"], 3)) if ce.get("nearest") else "") + "（口味评分未核实）。"
+    if key == "market" and f.get("market"):
+        if f["market"].get("nearest"):
+            first = f["market"]["nearest"][0]
+            return f"最近的菜场/生鲜：{first['name']}，直线约 {first['distance_m']} 米。"
+        return "1.5 km 内地图没有收录菜场或生鲜店。"
+    if key == "supermarket" and f.get("supermarket"):
+        if f["supermarket"].get("nearest"):
+            return "最近的超市：" + _nearest_text(f["supermarket"]["nearest"], 2) + "。"
+        return "1.5 km 内地图没有收录超市。"
+    if key == "medical" and f.get("medical"):
+        m = f["medical"]
+        return (
+            f"最近的社区卫生服务中心/站：{m['community_health']['name']}，直线约 {m['community_health']['distance_m']} 米；"
+            f"三甲的长征医院浦东院区直线约 {m['tertiary']['distance_m']} 米（2026 年 4 月起开诊）。"
+        )
+    if key == "school":
+        school = f.get("school")
+        if school and school.get("primary"):
+            pri = "、".join(item["school"].replace("上海市浦东新区", "") for item in school["primary"])
+            mid = "初中没查到对口行"
+            if school.get("middle"):
+                names = [item["school"] for item in school["middle"]]
+                mid = "初中写的是「统筹安排」，没有固定对口学校" if "统筹安排" in names else "初中对口 " + "、".join(names)
+            return "门牌 " + "、".join(amen.get("lanes") or []) + f" 在浦东教育局 2026 地段表里对口 {pri}；{mid}。租房能否就读要另问学校和居委。"
+        return "学区未核实：" + (unknown.get("school") or "没查到对口信息")
+    if key == "ebike" and f.get("ebike"):
+        local = [item for item in f["ebike"]["evidence"] if item["level"] == "小区"]
+        if local:
+            return " ".join(item["text"] for item in local)
+        return "电动车：" + (unknown.get("ebike") or "没查到本小区证据。")
+    if key == "bike" and f.get("bike"):
+        b = f["bike"]
+        d = b["straight_m"]
+        tail = "，正好适合骑共享单车接驳" if 500 <= d <= 2500 else ("，走路就到，单车是备选" if d < 500 else "，骑车也要十来分钟")
+        return f"到{b['nearest_station']}站直线约 {d} 米{tail}；曹路镇增投了 3000 辆共享单车，曹路站 3 号口有共享单车专用停车场（各家 App 门口有没有车未逐小区核实）。"
+    if key == "convenience" and f.get("convenience"):
+        return f"500 米内便利店 {f['convenience']['count_500m']} 家。"
+    if key == "express" and f.get("express"):
+        e = f["express"]
+        return f"500 米内地图收录快递点/驿站 {e['count_500m']} 个" + (("（" + "、".join(e["names"][:3]) + "）") if e.get("names") else "") + "。"
+    if key == "park" and f.get("park"):
+        if f["park"].get("nearest"):
+            first = f["park"]["nearest"][0]
+            return f"最近的公园/绿地：{first['name']}，约 {first['distance_m']} 米。"
+        return "1 km 内地图没有收录公园。"
+    if key == "noise" and f.get("noise") and f["noise"].get("nearest_expressway"):
+        ex = f["noise"]["nearest_expressway"]
+        return f"离{ex['name']}（{ex['kind']}）直线约 {ex['distance_m']} 米" + ("，可能有车流噪音" if ex["distance_m"] < 300 else "") + "（OSM 道路，未实测分贝）。"
+    return ""
+
+
+def life_score(listing, need):
+    amen = amenity_for(listing)
+    weights = life_weights(need)
+    subs = {key: ((amen.get("scores") or {}).get(key) if amen else None) for key in LIFE_KEYS}
+    num = sum(weights[key] * subs[key] for key in LIFE_KEYS if subs[key] is not None)
+    den = sum(weights[key] for key in LIFE_KEYS if subs[key] is not None)
+    score = num / den if den > 0 else 50.0
+    pros, cons, notes = [], [], []
+    if not amen:
+        notes.append("这个小区没有生活配套数据，这一项按 50 分中性处理。")
+        return {"score": score, "subs": subs, "weights": weights, "pros": pros, "cons": cons, "notes": notes, "fit": {"delta": 0, "parts": []}}
+    explicit = set()
+    for flag, _, keys in LIFE_FLAGS:
+        if need.get(flag):
+            explicit.update(keys)
+    if _familyish(need):
+        explicit.add("school")
+    order = sorted(LIFE_KEYS, key=lambda key: (-weights[key], LIFE_KEYS.index(key)))
+    unknown = amen.get("unknown") or {}
+    for key in order:
+        value = subs[key]
+        if value is None:
+            if key in explicit:
+                if key == "school":
+                    cons.append(life_fact_text("school", amen))
+                elif unknown.get("location"):
+                    cons.append(LIFE_LABEL[key] + "：" + unknown["location"])
+                else:
+                    cons.append(LIFE_LABEL[key] + "：未核实。")
+            continue
+        text = life_fact_text(key, amen)
+        if not text:
+            continue
+        if value >= 70 and len(pros) < 4:
+            pros.append(text)
+        elif value <= 45 and len(cons) < 3:
+            cons.append(text)
+        elif key in explicit:
+            if value >= 58 and len(pros) < 4:
+                pros.append(text)
+            elif len(cons) < 3:
+                cons.append(text)
+    if unknown.get("location"):
+        notes.append(unknown["location"])
+    coords = amen.get("coords")
+    if coords and coords.get("confidence") == "approx":
+        notes.append("小区位置是近似定位：" + coords["how"] + "。周边配套数字仅供参考。")
+    notes.append("生活配套口径：360 地图 POI 计数（半径 0.5–1.5 km，直线距离，2026-12-04 采集）、浦东教育局 2026 地段表、OpenStreetMap 道路、政府/媒体报道。不是外卖平台实时商家数，也没有大众点评评分。")
+    fit = life_fit_delta(need, subs)
+    return {"score": score, "subs": subs, "weights": weights, "pros": pros, "cons": cons, "notes": notes, "fit": fit}
+
+
+def fit_score(listing, need, indexes, life=None):
     base_type = type_score(listing, need)
     area_score = area_match_score(listing, need)
     delta, pros, cons, notes = feature_adjustment(listing, need)
@@ -601,7 +873,8 @@ def fit_score(listing, need, indexes):
         base = base_type
     else:
         base = 0.6 * base_type + 0.4 * area_score
-    base = clamp(base + delta, 0.0, 100.0)
+    life_delta = life["fit"]["delta"] if life else 0.0
+    base = clamp(base + delta + life_delta, 0.0, 100.0)
     factor = 1.0
     ratio = None
     if need["budget_min"] is None and need["budget_max"] is None:
@@ -617,6 +890,7 @@ def fit_score(listing, need, indexes):
         "area_score": area_score,
         "factor": factor,
         "rent_ratio": ratio,
+        "life_delta": life_delta,
         "pros": pros,
         "cons": cons,
         "notes": notes,
@@ -981,7 +1255,8 @@ def score_listing(listing, need, indexes, weights):
     context = value_context(listing, indexes)
     value = value_score(context)
     value_pros, value_cons, value_notes = value_parts(listing, context)
-    fit = fit_score(listing, need, indexes)
+    life = life_score(listing, need)
+    fit = fit_score(listing, need, indexes, life)
     live, live_pros, live_cons = livability(listing)
     sign, sign_pros, sign_cons, sign_notes = sign_score(listing)
     total = (
@@ -989,6 +1264,7 @@ def score_listing(listing, need, indexes, weights):
         + weights["value"] * value
         + weights["fit"] * fit["score"]
         + weights["live"] * live
+        + weights["life"] * life["score"]
         + weights["sign"] * sign
     )
     parts = {
@@ -1013,9 +1289,15 @@ def score_listing(listing, need, indexes, weights):
             "value": value,
             "fit": fit["score"],
             "live": live,
+            "life": life["score"],
             "sign": sign,
             "total": total,
         },
+        "life_subs": life["subs"],
+        "life_pros": life["pros"],
+        "life_cons": life["cons"],
+        "life_notes": life["notes"],
+        "life_fit": life["fit"],
         "value_group": {
             "fallback": context["fallback"],
             "n": context["n"],
@@ -1084,12 +1366,15 @@ def describe_need(need, profile):
         bits.append("硬性要" + "、".join(hard_features))
     if soft_features:
         bits.append("提到" + "、".join(soft_features))
+    life_bits = [label for flag, label, _ in LIFE_FLAGS if need.get(flag)]
+    if life_bits:
+        bits.append("生活需求：" + "、".join(life_bits) + f"（生活配套权重 +{LIFE_BOOST} 后归一化，并在需求匹配里加减分）")
     return "；".join(bits)
 
 
 def recommend(listings, need, top_n=5):
     profile = profile_of(need)
-    weights = normalize_weights(WEIGHT_TABLE[profile])
+    weights = normalize_weights(WEIGHT_TABLE[profile], need)
     filtered, steps = filter_listings(listings, need)
     indexes = prepare(listings)
     scored = []
@@ -1147,6 +1432,7 @@ def format_weights(weights):
         ("value", "性价比"),
         ("fit", "需求匹配"),
         ("live", "宜居"),
+        ("life", "生活配套"),
         ("sign", "可签约与租期"),
     )
     return " · ".join(f"{label} {weights[key] * 100:.1f}%" for key, label in names)
@@ -1169,13 +1455,19 @@ def print_card(item, heading):
     print(
         "  分数："
         f"综合 {scores['total']:.1f} · 通勤 {scores['commute']:.1f} · 性价比 {scores['value']:.1f} · "
-        f"需求匹配 {scores['fit']:.1f} · 宜居 {scores['live']:.1f} · 可签约与租期 {scores['sign']:.1f}"
+        f"需求匹配 {scores['fit']:.1f} · 宜居 {scores['live']:.1f} · 生活配套 {scores['life']:.1f} · 可签约与租期 {scores['sign']:.1f}"
     )
     print("  好在哪：")
     for line in item["pros"]:
         print(f"    - {line}")
     print("  不足在哪：")
     for line in item["cons"]:
+        print(f"    - {line}")
+    print("  生活上好在哪：")
+    for line in item.get("life_pros") or ["没有特别突出的生活配套。"]:
+        print(f"    - {line}")
+    print("  生活上不足在哪：")
+    for line in item.get("life_cons") or ["没查到明显短板（只看能核实的几项）。"]:
         print(f"    - {line}")
     print(f"  原始链接：{listing['listing_url']}")
     print()
@@ -1307,6 +1599,31 @@ def run_check():
     river_blob = " ".join(river_explained["pros"] + river_explained["cons"] + river_explained["notes"])
     expect("358" in river_blob and "展示月租" in river_explained["price_line"], "河滨解释缺距离或价格口径")
     expect("不能因为没有「可签约」" in river_blob, "贝壳不能被说成不如自如可签")
+    # v2：生活配套
+    amen = amenity_data()
+    expect(amen is not None and len(amen["communities"]) == len({item["community"] for item in listings}), "每个小区都应有一条生活配套记录（含未核实）")
+    js_amen = JS_AMENITIES_PATH.read_text(encoding="utf-8")
+    expect(js_amen.startswith("window.CAOLU_AMENITIES = "), "网页配套数据前缀不对")
+    expect(json.loads(js_amen[len("window.CAOLU_AMENITIES = "):].strip().rstrip(";")) == amen, "网页配套数据与 JSON 不一致")
+    for name, rec in amen["communities"].items():
+        for key in LIFE_KEYS:
+            value = rec["scores"].get(key)
+            expect(value is None or 0 <= value <= 100, f"{name} {key} 分越界")
+        for key, fact in (rec.get("facts") or {}).items():
+            if key in ("school", "ebike", "bike"):
+                continue
+            parts = [fact[k] for k in ("community_health", "tertiary") if isinstance(fact.get(k), dict)] if key == "medical" else [fact]
+            for part in parts:
+                expect(bool(part.get("source_url")) and bool(part.get("captured_at")), f"{name} {key} 缺来源或采集时间")
+    for profile, row in WEIGHT_TABLE.items():
+        expect(sum(row) == 100, f"{profile} 权重合计应为 100")
+    expect(abs(normalize_weights(WEIGHT_TABLE["student"])["value"] - 0.35) < 1e-9, "学生性价比仍为 35%")
+    expect(abs(normalize_weights(WEIGHT_TABLE["family"])["fit"] - 0.30) < 1e-9, "三口之家需求匹配仍为 30%")
+    no_cook = build_need("上班族，不做饭，常点外卖")
+    expect(no_cook["no_cook"] and life_focus(no_cook), "不做饭应读成生活需求")
+    expect(abs(normalize_weights(WEIGHT_TABLE["default"], no_cook)["life"] - 18 / 108) < 1e-9, "生活需求应让生活配套权重 +8")
+    kid = build_need("三口之家，孩子上学要学区")
+    expect(kid["family"] and not kid["student"] and kid["want_school"], "孩子上学不能被当成学生")
     if errors:
         print("自检失败：")
         for message in errors:
@@ -1333,6 +1650,8 @@ def main(argv=None):
     parser.add_argument("--area-max", type=float, default=None, help="与 --area-min 合用，表示面积区间")
     parser.add_argument("--platform", default=None, choices=["全部", "自如", "贝壳"], help="平台。默认全部；需求文本里的「只看自如/贝壳」也会生效")
     parser.add_argument("--top", type=int, default=5, help="详细解释前几名，默认 5")
+    parser.add_argument("--life", default="", help="生活习惯，逗号分隔：不做饭,平价小店,电动车,共享单车,学区,菜场,近医院（不筛房源，只调生活配套权重）")
+    parser.add_argument("--json", action="store_true", help="输出 JSON（排名、编号和六项分数），供测试对照网页")
     parser.add_argument("--check", action="store_true", help="检查 244 套数据和评分口径，不打印推荐")
     args = parser.parse_args(argv)
     if args.check:
@@ -1355,7 +1674,19 @@ def main(argv=None):
         area_value=area_value,
         area_value2=area_value2,
     )
+    for item in [x.strip() for x in re.split(r"[,，、]", args.life or "") if x.strip()]:
+        flag = LIFE_OPTION_FLAG.get(item)
+        if not flag:
+            parser.error(f"--life 不认识「{item}」，可选：{'、'.join(LIFE_OPTION_FLAG)}")
+        need[flag] = True
     result = recommend(data["listings"], need, top_n=max(1, args.top))
+    if args.json:
+        rows = [
+            {"rank": item["rank"], "listing_id": item["listing"]["listing_id"], "scores": item["scores"], "life_subs": item["life_subs"]}
+            for item in result["results"]
+        ]
+        print(json.dumps({"profile": result["profile"], "weights": result["weights"], "matched_count": result["matched_count"], "results": rows}, ensure_ascii=False))
+        return 0
     print_report(data, result)
     return 0
 
